@@ -1,0 +1,42 @@
+name: Gerar APK Clube Zero1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Descompactar projeto Android
+        run: |
+          unzip -o zero1_clube_android_projeto.zip
+          ls -la
+          ls -la zero1_android
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Gerar APK
+        working-directory: zero1_android
+        run: gradle assembleDebug --no-daemon
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClubeZero1-APK
+          path: zero1_android/app/build/outputs/apk/debug/app-debug.apk
